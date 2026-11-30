@@ -222,19 +222,6 @@ index=botsv1 sourcetype="WinEventLog:Security" EventCode=5145 (Source_Address=19
 
 **Security finding:** Even if authorized, the scanner uses the **domain Administrator** account. A dedicated, limited scanning service account would reduce the risk if those credentials were ever stolen.
 
-**Optional follow-ups:**
-- See exactly what was written and deleted:
-  ```spl
-  index=botsv1 sourcetype="WinEventLog:Security" EventCode=5145 Source_Address=192.168.2.50 (Accesses="DELETE" OR Accesses="WriteData*")
-  | stats count by Share_Name, Relative_Target_Name
-  ```
-- If your lab has Tenable/Nessus data, check whether its scan times overlap 16:34–16:37:
-  ```spl
-  index=botsv1 sourcetype=nessus*
-  | stats count, min(_time) AS first_seen, max(_time) AS last_seen by sourcetype
-  | eval first_seen=strftime(first_seen, "%Y-%m-%d %H:%M:%S"), last_seen=strftime(last_seen, "%Y-%m-%d %H:%M:%S")
-  ```
-
 #### Triage notes: `192.168.69.103`
 
 This one needed a closer look: 2,886 events touching 1,310 distinct files as `Administrator` on the `C$` admin share, with nearly all of it (1,309 files) in the single minute starting 17:04, one minute before Bob's workstation started its main encryption run. It's on yet another subnet (`192.168.69.x`).
